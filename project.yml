@@ -1,0 +1,24 @@
+name: ClipFlow
+options:
+  bundleIdPrefix: com.clipflow
+  deploymentTarget:
+    iOS: "16.0"
+settings:
+  base:
+    PRODUCT_NAME: ClipFlow
+    MARKETING_VERSION: "1.0.0"
+    CURRENT_PROJECT_VERSION: "1"
+    SWIFT_VERSION: "5.9"
+targets:
+  ClipFlow:
+    type: application
+    platform: iOS
+    sources:
+      - ClipFlow
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.clipflow.ios
+        INFOPLIST_FILE: ClipFlow/Info.plist
+        TARGETED_DEVICE_FAMILY: "1,2"
+        CODE_SIGN_STYLE: Manual
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
