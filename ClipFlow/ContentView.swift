@@ -1,3 +1,4 @@
+import PhotosUI
 import SwiftUI
 import UIKit
 
@@ -251,10 +252,35 @@ private struct SparkleBurst: View {
     }
 }
 
+// MARK: - UIKit Share Sheet
+private struct ShareSheet: UIViewControllerRepresentable {
+    let items: [Any]
+
+    func makeUIViewController(context: Context) -> UIActivityViewController {
+        UIActivityViewController(activityItems: items, applicationActivities: nil)
+    }
+
+    func updateUIViewController(_ uiViewController: UIActivityViewController, context: Context) {}
+}
+
 // MARK: - Main Content View
 struct ContentView: View {
     @AppStorage("clipflow_use_pc_server") private var usePCServer = false
     @AppStorage("clipflow_server_url") private var serverURL = "http://192.168.1.8:8765"
+
+    @State private var activeTab = 0 // 0 = Download HD, 1 = Enhance & Share
+    @State private var selectedPhotoItem: PhotosPickerItem?
+    @State private var pickedMovieURL: URL?
+    @State private var pickedMovieName: String = ""
+    @State private var enhancePreset: EnhancePreset = .uhd4k
+    @State private var enhanceStrength: EnhanceStrength = .crisp
+    @State private var enhanceFps: EnhanceFps = .fps120
+    @State private var isEnhancing = false
+    @State private var enhancePercent: Double = 0
+    @State private var enhanceStage = ""
+    @State private var enhanceError: String?
+    @State private var enhanceResult: EnhanceResult?
+    @State private var showShareSheet = false
 
     @State private var appear = false
     @State private var pulse = false
@@ -281,6 +307,7 @@ struct ContentView: View {
 
     @Namespace private var optionNS
     @Namespace private var containerNS
+    @Namespace private var tabNS
 
     var body: some View {
         NavigationStack {
@@ -293,36 +320,47 @@ struct ContentView: View {
                             .opacity(appear ? 1 : 0)
                             .offset(y: appear ? 0 : -14)
 
-                        heroSection
-                            .opacity(appear ? 1 : 0)
-                            .offset(y: appear ? 0 : 16)
-
-                        urlInputCard
-                            .opacity(appear ? 1 : 0)
-                            .scaleEffect(appear ? 1 : 0.95)
-
-                        platformChipsRow
+                        modeTabsRow
                             .opacity(appear ? 1 : 0)
 
-                        if let err = errorMessage {
-                            statusBanner(text: err, tint: CFTheme.rose, icon: "exclamationmark.triangle.fill")
-                                .transition(.move(edge: .top).combined(with: .opacity))
-                        }
-
-                        if isFetching {
-                            fetchingSkeletonCard
-                                .transition(.scale(scale: 0.96).combined(with: .opacity))
-                        } else if let v = video {
-                            previewCard(v)
+                        if activeTab == 1 {
+                            enhanceStudioView
                                 .transition(.asymmetric(
-                                    insertion: .move(edge: .bottom).combined(with: .opacity).combined(with: .scale(scale: 0.96)),
+                                    insertion: .move(edge: .trailing).combined(with: .opacity),
                                     removal: .opacity
                                 ))
-                        }
+                        } else {
+                            heroSection
+                                .opacity(appear ? 1 : 0)
+                                .offset(y: appear ? 0 : 16)
 
-                        if !recentDownloads.isEmpty {
-                            recentSection
-                                .transition(.move(edge: .bottom).combined(with: .opacity))
+                            urlInputCard
+                                .opacity(appear ? 1 : 0)
+                                .scaleEffect(appear ? 1 : 0.95)
+
+                            platformChipsRow
+                                .opacity(appear ? 1 : 0)
+
+                            if let err = errorMessage {
+                                statusBanner(text: err, tint: CFTheme.rose, icon: "exclamationmark.triangle.fill")
+                                    .transition(.move(edge: .top).combined(with: .opacity))
+                            }
+
+                            if isFetching {
+                                fetchingSkeletonCard
+                                    .transition(.scale(scale: 0.96).combined(with: .opacity))
+                            } else if let v = video {
+                                previewCard(v)
+                                    .transition(.asymmetric(
+                                        insertion: .move(edge: .bottom).combined(with: .opacity).combined(with: .scale(scale: 0.96)),
+                                        removal: .opacity
+                                    ))
+                            }
+
+                            if !recentDownloads.isEmpty {
+                                recentSection
+                                    .transition(.move(edge: .bottom).combined(with: .opacity))
+                            }
                         }
 
                         footerNote
@@ -336,6 +374,31 @@ struct ContentView: View {
             .sheet(isPresented: $showSettingsSheet) {
                 settingsSheet
             }
+            .sheet(isPresented: $showShareSheet) {
+                if let res = enhanceResult {
+                    ShareSheet(items: [res.outputURL])
+                }
+            }
+            .onChange(of: selectedPhotoItem) { newItem in
+                guard let newItem else { return }
+                Task {
+                    do {
+                        if let movie = try await newItem.loadTransferable(type: PickedMovie.self) {
+                            await MainActor.run {
+                                Haptics.tap(.medium)
+                                pickedMovieURL = movie.url
+                                pickedMovieName = movie.url.lastPathComponent
+                                enhanceResult = nil
+                                enhanceError = nil
+                            }
+                        }
+                    } catch {
+                        await MainActor.run {
+                            enhanceError = "Could not load video from Photos: \(error.localizedDescription)"
+                        }
+                    }
+                }
+            }
             .onAppear {
                 withAnimation(.spring(response: 0.65, dampingFraction: 0.80)) {
                     appear = true
@@ -347,6 +410,316 @@ struct ContentView: View {
                     iconFloat = true
                 }
             }
+        }
+    }
+
+    // MARK: Mode Tabs
+    private var modeTabsRow: some View {
+        HStack(spacing: 4) {
+            ForEach([(0, "Download HD", "arrow.down.circle"), (1, "Enhance & Share", "wand.and.stars")], id: \.0) { idx, label, icon in
+                let isSel = activeTab == idx
+                Button {
+                    Haptics.tap(.light)
+                    withAnimation(.spring(response: 0.34, dampingFraction: 0.78)) {
+                        activeTab = idx
+                    }
+                } label: {
+                    HStack(spacing: 6) {
+                        Image(systemName: icon)
+                            .font(.system(size: 13.5, weight: .bold))
+                        Text(label)
+                            .font(.system(size: 13, weight: .bold, design: .rounded))
+                    }
+                    .foregroundStyle(isSel ? .white : CFTheme.textDim)
+                    .frame(maxWidth: .infinity)
+                    .padding(.vertical, 10)
+                    .background(
+                        ZStack {
+                            if isSel {
+                                RoundedRectangle(cornerRadius: 12, style: .continuous)
+                                    .fill(CFTheme.ctaGradient)
+                                    .matchedGeometryEffect(id: "modeTabPill", in: tabNS)
+                            }
+                        }
+                    )
+                }
+            }
+        }
+        .padding(4)
+        .background(CFTheme.card)
+        .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
+        .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).stroke(CFTheme.border))
+    }
+
+    // MARK: Enhance & Share Studio (100% On-Device iPhone)
+    private var enhanceStudioView: some View {
+        VStack(alignment: .leading, spacing: 16) {
+            VStack(alignment: .leading, spacing: 6) {
+                Text("Master Before")
+                    .font(.system(size: 30, weight: .heavy, design: .rounded))
+                    .foregroundStyle(.white)
+                ShimmerText(
+                    text: "You Upload.",
+                    font: .system(size: 33, weight: .heavy, design: .rounded)
+                )
+                Text("Lanczos 2K/4K upscaling, anti-blur sharpening & 60/120fps encoding right on your iPhone — share straight to TikTok, WhatsApp Status, or AirDrop.")
+                    .font(.subheadline)
+                    .foregroundStyle(CFTheme.textDim)
+            }
+
+            PhotosPicker(selection: $selectedPhotoItem, matching: .videos) {
+                HStack(spacing: 14) {
+                    ZStack {
+                        RoundedRectangle(cornerRadius: 14, style: .continuous)
+                            .fill(CFTheme.auroraGradient)
+                            .frame(width: 48, height: 48)
+                        Image(systemName: pickedMovieURL == nil ? "plus.circle.fill" : "film.fill")
+                            .font(.system(size: 22, weight: .bold))
+                            .foregroundStyle(.white)
+                    }
+                    VStack(alignment: .leading, spacing: 3) {
+                        Text(pickedMovieURL == nil ? "Choose Video from Photos" : "Video Ready (Tap to Change)")
+                            .font(.subheadline.weight(.bold))
+                            .foregroundStyle(.white)
+                        Text(pickedMovieURL == nil ? "MP4 / MOV · Processed 100% on-device" : pickedMovieName)
+                            .font(.caption)
+                            .foregroundStyle(CFTheme.textDim)
+                            .lineLimit(1)
+                    }
+                    Spacer()
+                    Image(systemName: "chevron.right")
+                        .font(.caption.bold())
+                        .foregroundStyle(CFTheme.textDim)
+                }
+                .padding(16)
+                .background(CFTheme.card)
+                .clipShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
+                .overlay(
+                    RoundedRectangle(cornerRadius: 20, style: .continuous)
+                        .stroke(pickedMovieURL != nil ? CFTheme.cyan.opacity(0.6) : CFTheme.border, lineWidth: 1.2)
+                )
+            }
+
+            Text("PLATFORM PRESET")
+                .font(.system(size: 11, weight: .bold))
+                .tracking(0.8)
+                .foregroundStyle(CFTheme.textDim)
+
+            VStack(spacing: 9) {
+                ForEach(EnhancePreset.allCases) { preset in
+                    let isSel = enhancePreset == preset
+                    Button {
+                        Haptics.tap(.light)
+                        withAnimation(.spring(response: 0.3, dampingFraction: 0.78)) {
+                            enhancePreset = preset
+                        }
+                    } label: {
+                        HStack {
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text(preset.title)
+                                    .font(.subheadline.weight(.bold))
+                                    .foregroundStyle(.white)
+                                Text(preset.subtitle)
+                                    .font(.caption2)
+                                    .foregroundStyle(CFTheme.textDim)
+                            }
+                            Spacer()
+                            badge(
+                                preset.badge,
+                                color: preset == .whatsapp ? CFTheme.green : (preset == .qhd2k ? CFTheme.amber : (preset == .uhd4k ? CFTheme.violet : CFTheme.cyan))
+                            )
+                        }
+                        .padding(.horizontal, 14)
+                        .padding(.vertical, 12)
+                        .background(Color.white.opacity(isSel ? 0.10 : 0.04))
+                        .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
+                        .overlay(
+                            RoundedRectangle(cornerRadius: 14, style: .continuous)
+                                .stroke(isSel ? AnyShapeStyle(CFTheme.auroraGradient) : AnyShapeStyle(CFTheme.border), lineWidth: isSel ? 1.5 : 1)
+                        )
+                    }
+                    .buttonStyle(SpringScaleStyle())
+                }
+            }
+
+            HStack {
+                Text("STRENGTH")
+                    .font(.system(size: 11, weight: .bold))
+                    .tracking(0.8)
+                    .foregroundStyle(CFTheme.textDim)
+                Spacer()
+                HStack(spacing: 2) {
+                    ForEach(EnhanceStrength.allCases) { st in
+                        let isOn = enhanceStrength == st
+                        Button {
+                            Haptics.tap(.light)
+                            enhanceStrength = st
+                        } label: {
+                            Text(st.label)
+                                .font(.system(size: 11, weight: .bold))
+                                .foregroundStyle(isOn ? .white : CFTheme.textDim)
+                                .padding(.horizontal, 10)
+                                .padding(.vertical, 5)
+                                .background(isOn ? CFTheme.violet.opacity(0.7) : Color.clear)
+                                .clipShape(Capsule())
+                        }
+                    }
+                }
+                .padding(3)
+                .background(Color.black.opacity(0.38))
+                .clipShape(Capsule())
+                .overlay(Capsule().stroke(CFTheme.border))
+            }
+
+            HStack {
+                Text("FRAME RATE")
+                    .font(.system(size: 11, weight: .bold))
+                    .tracking(0.8)
+                    .foregroundStyle(CFTheme.textDim)
+                Spacer()
+                HStack(spacing: 2) {
+                    ForEach(EnhanceFps.allCases) { fp in
+                        let isOn = enhanceFps == fp
+                        Button {
+                            Haptics.tap(.light)
+                            enhanceFps = fp
+                        } label: {
+                            Text(fp.label)
+                                .font(.system(size: 11, weight: .bold))
+                                .foregroundStyle(isOn ? Color(red: 30 / 255, green: 18 / 255, blue: 0) : CFTheme.textDim)
+                                .padding(.horizontal, 11)
+                                .padding(.vertical, 5)
+                                .background(isOn ? CFTheme.amber : Color.clear)
+                                .clipShape(Capsule())
+                        }
+                    }
+                }
+                .padding(3)
+                .background(Color.black.opacity(0.38))
+                .clipShape(Capsule())
+                .overlay(Capsule().stroke(CFTheme.border))
+            }
+
+            if let err = enhanceError {
+                statusBanner(text: err, tint: CFTheme.rose, icon: "exclamationmark.triangle.fill")
+            }
+
+            if isEnhancing {
+                HStack(spacing: 14) {
+                    ZStack {
+                        Circle().stroke(Color.white.opacity(0.10), lineWidth: 5)
+                        Circle()
+                            .trim(from: 0, to: CGFloat(max(0.03, min(1.0, enhancePercent / 100.0))))
+                            .stroke(CFTheme.auroraGradient, style: StrokeStyle(lineWidth: 5, lineCap: .round))
+                            .rotationEffect(.degrees(-90))
+                        Text("\(Int(enhancePercent))%")
+                            .font(.system(size: 12, weight: .heavy).monospacedDigit())
+                            .foregroundStyle(.white)
+                    }
+                    .frame(width: 54, height: 54)
+                    VStack(alignment: .leading, spacing: 6) {
+                        HStack(spacing: 8) {
+                            Text(enhanceStage)
+                                .font(.subheadline.weight(.bold))
+                                .foregroundStyle(.white)
+                            LiveWaveBars(color: CFTheme.cyan, barCount: 4, maxHeight: 12)
+                        }
+                        LiveWaveProgressBar(progress: enhancePercent / 100.0)
+                    }
+                }
+                .padding(14)
+                .background(Color.black.opacity(0.38))
+                .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
+                .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).stroke(CFTheme.cyan.opacity(0.35)))
+            } else if let res = enhanceResult {
+                VStack(spacing: 12) {
+                    HStack(spacing: 12) {
+                        ZStack {
+                            SparkleBurst()
+                            Image(systemName: "checkmark.circle.fill")
+                                .font(.system(size: 30))
+                                .foregroundStyle(CFTheme.green)
+                        }
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text("Enhanced (\(res.summaryLabel))!")
+                                .font(.subheadline.weight(.bold))
+                                .foregroundStyle(CFTheme.green)
+                            Text("\(res.originalSizeLabel) → \(res.outputSizeLabel) · Saved to \(res.savedDestination)")
+                                .font(.caption)
+                                .foregroundStyle(.white.opacity(0.88))
+                        }
+                        Spacer()
+                    }
+                    Button {
+                        Haptics.tap(.medium)
+                        showShareSheet = true
+                    } label: {
+                        HStack(spacing: 8) {
+                            Image(systemName: "square.and.arrow.up.fill")
+                            Text("Share to TikTok / WhatsApp / Anywhere")
+                                .fontWeight(.bold)
+                        }
+                        .frame(maxWidth: .infinity)
+                        .padding(.vertical, 13)
+                        .background(CFTheme.ctaGradient)
+                        .foregroundStyle(.white)
+                        .clipShape(RoundedRectangle(cornerRadius: 13, style: .continuous))
+                    }
+                    .buttonStyle(SpringScaleStyle())
+                }
+                .padding(14)
+                .background(CFTheme.green.opacity(0.11))
+                .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
+                .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).stroke(CFTheme.green.opacity(0.35)))
+            } else {
+                Button {
+                    guard let src = pickedMovieURL else { return }
+                    Haptics.tap(.heavy)
+                    Task { await runEnhance(sourceURL: src) }
+                } label: {
+                    HStack(spacing: 8) {
+                        Image(systemName: "wand.and.stars")
+                        Text("Enhance \(enhancePreset.badge) · \(enhanceFps.label)")
+                            .fontWeight(.bold)
+                    }
+                    .frame(maxWidth: .infinity)
+                    .padding(.vertical, 15)
+                    .background(CFTheme.ctaGradient)
+                    .foregroundStyle(.white)
+                    .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
+                    .opacity(pickedMovieURL == nil ? 0.55 : 1.0)
+                }
+                .buttonStyle(SpringScaleStyle())
+                .disabled(pickedMovieURL == nil)
+            }
+        }
+    }
+
+    private func runEnhance(sourceURL: URL) async {
+        enhanceError = nil
+        enhanceResult = nil
+        isEnhancing = true
+        enhancePercent = 2
+        enhanceStage = "Starting..."
+        defer { isEnhancing = false }
+
+        do {
+            let res = try await IOSEnhancerEngine.enhanceVideo(
+                sourceURL: sourceURL,
+                preset: enhancePreset,
+                strength: enhanceStrength,
+                fpsChoice: enhanceFps
+            ) { pct, stage in
+                enhancePercent = pct
+                enhanceStage = stage
+            }
+            Haptics.notify(.success)
+            withAnimation(.spring(response: 0.45, dampingFraction: 0.72)) {
+                enhanceResult = res
+            }
+        } catch {
+            Haptics.notify(.error)
+            enhanceError = error.localizedDescription
         }
     }
 

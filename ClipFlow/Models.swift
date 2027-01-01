@@ -109,3 +109,79 @@ struct JobProgressResponse: Codable {
 struct ApiErrorResponse: Codable {
     let error: String?
 }
+
+enum EnhancePreset: String, CaseIterable, Identifiable {
+    case tiktok = "tiktok"
+    case whatsapp = "whatsapp"
+    case qhd2k = "qhd2k"
+    case uhd4k = "uhd4k"
+
+    var id: String { rawValue }
+
+    var title: String {
+        switch self {
+        case .tiktok: return "TikTok HD Master"
+        case .whatsapp: return "WhatsApp Status Crisp"
+        case .qhd2k: return "2K QHD Master"
+        case .uhd4k: return "4K Ultra HD Master"
+        }
+    }
+
+    var subtitle: String {
+        switch self {
+        case .tiktok: return "1080p Lanczos · Anti-blur · Faststart MP4"
+        case .whatsapp: return "1080p · Size optimized · Sharp text"
+        case .qhd2k: return "1440p Lanczos · Crisp high detail"
+        case .uhd4k: return "2160p Lanczos · Max master detail"
+        }
+    }
+
+    var badge: String {
+        switch self {
+        case .tiktok: return "TikTok"
+        case .whatsapp: return "WhatsApp"
+        case .qhd2k: return "2K"
+        case .uhd4k: return "4K"
+        }
+    }
+}
+
+enum EnhanceStrength: String, CaseIterable, Identifiable {
+    case natural = "natural"
+    case crisp = "crisp"
+    case vivid = "vivid"
+
+    var id: String { rawValue }
+
+    var label: String {
+        switch self {
+        case .natural: return "Natural"
+        case .crisp: return "Crisp HD"
+        case .vivid: return "Cinema Pop"
+        }
+    }
+}
+
+enum EnhanceFps: String, CaseIterable, Identifiable {
+    case orig = "orig"
+    case fps60 = "60"
+    case fps120 = "120"
+
+    var id: String { rawValue }
+
+    var label: String {
+        switch self {
+        case .orig: return "Orig"
+        case .fps60: return "60fps"
+        case .fps120: return "120fps"
+        }
+    }
+}
+
+struct EnhanceResult {
+    let outputURL: URL
+    let originalSizeLabel: String
+    let outputSizeLabel: String
+    let summaryLabel: String
+    let savedDestination: String
+}
