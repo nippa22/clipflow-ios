@@ -1,0 +1,46 @@
+name: Build ClipFlow iOS IPA
+
+on:
+  push:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+jobs:
+  build-ipa:
+    runs-on: macos-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install XcodeGen
+        run: brew install xcodegen
+
+      - name: Generate Xcode project
+        run: xcodegen generate
+
+      - name: Build unsigned iOS app
+        run: |
+          xcodebuild \
+            -project ClipFlow.xcodeproj \
+            -scheme ClipFlow \
+            -configuration Release \
+            -destination 'generic/platform=iOS' \
+            -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            clean build
+
+      - name: Package ClipFlow.ipa
+        run: |
+          mkdir -p Payload
+          cp -r build/Build/Products/Release-iphoneos/ClipFlow.app Payload/
+          zip -r ClipFlow.ipa Payload
+
+      - name: Upload ClipFlow.ipa artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ClipFlow-iOS-IPA
+          path: ClipFlow.ipa
+          retention-days: 30
