@@ -20,15 +20,39 @@ struct StreamSummary: Codable {
 
 struct QualityOption: Codable, Identifiable, Equatable {
     let id: String
-    let type: String
+    let type: String // "video" or "audio"
     let label: String
     let detail: String
     let badge: String
     let formatId: String?
+    let directURL: String?
+    let fileExt: String?
 
     enum CodingKeys: String, CodingKey {
         case id, type, label, detail, badge
         case formatId = "format_id"
+        case directURL = "direct_url"
+        case fileExt = "file_ext"
+    }
+
+    init(
+        id: String,
+        type: String,
+        label: String,
+        detail: String,
+        badge: String,
+        formatId: String? = nil,
+        directURL: String? = nil,
+        fileExt: String? = nil
+    ) {
+        self.id = id
+        self.type = type
+        self.label = label
+        self.detail = detail
+        self.badge = badge
+        self.formatId = formatId
+        self.directURL = directURL
+        self.fileExt = fileExt
     }
 }
 

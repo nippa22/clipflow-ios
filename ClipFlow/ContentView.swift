@@ -4,9 +4,9 @@ import UIKit
 // MARK: - Design Tokens
 private enum CFTheme {
     static let bg = Color(red: 6 / 255, green: 7 / 255, blue: 12 / 255)
-    static let card = Color(red: 17 / 255, green: 20 / 255, blue: 31 / 255).opacity(0.78)
+    static let card = Color(red: 17 / 255, green: 20 / 255, blue: 31 / 255).opacity(0.76)
     static let cardSolid = Color(red: 18 / 255, green: 21 / 255, blue: 33 / 255)
-    static let border = Color.white.opacity(0.10)
+    static let border = Color.white.opacity(0.11)
     static let cyan = Color(red: 37 / 255, green: 244 / 255, blue: 238 / 255)
     static let violet = Color(red: 139 / 255, green: 92 / 255, blue: 246 / 255)
     static let rose = Color(red: 254 / 255, green: 44 / 255, blue: 85 / 255)
@@ -36,7 +36,7 @@ private enum Haptics {
     }
 }
 
-// MARK: - Recent Item
+// MARK: - Recent Session Item
 private struct SessionDownload: Identifiable {
     let id = UUID()
     let title: String
@@ -46,53 +46,153 @@ private struct SessionDownload: Identifiable {
     let thumbnailURL: URL?
 }
 
-// MARK: - Tactile Press Button Style
+// MARK: - Tactile Spring Button
 private struct SpringScaleStyle: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
-            .scaleEffect(configuration.isPressed ? 0.955 : 1.0)
+            .scaleEffect(configuration.isPressed ? 0.95 : 1.0)
             .opacity(configuration.isPressed ? 0.90 : 1.0)
-            .animation(.spring(response: 0.25, dampingFraction: 0.72), value: configuration.isPressed)
+            .animation(.spring(response: 0.24, dampingFraction: 0.70), value: configuration.isPressed)
     }
 }
 
-// MARK: - Animated Aurora Background
-private struct AuroraBackgroundView: View {
-    @State private var drift = false
+// MARK: - LIVE 60/120fps Aurora Canvas + Floating Orbs
+private struct LiveAuroraBackground: View {
+    private struct Orb {
+        let xFrac: Double
+        let speed: Double
+        let size: Double
+        let phase: Double
+        let color: Color
+    }
+
+    private let orbs: [Orb] = [
+        Orb(xFrac: 0.12, speed: 0.045, size: 4.5, phase: 0.1, color: CFTheme.cyan),
+        Orb(xFrac: 0.27, speed: 0.032, size: 3.5, phase: 0.6, color: CFTheme.violet),
+        Orb(xFrac: 0.44, speed: 0.055, size: 5.0, phase: 0.3, color: CFTheme.rose),
+        Orb(xFrac: 0.58, speed: 0.038, size: 3.0, phase: 0.85, color: CFTheme.cyan),
+        Orb(xFrac: 0.73, speed: 0.050, size: 4.2, phase: 0.22, color: CFTheme.violet),
+        Orb(xFrac: 0.86, speed: 0.041, size: 3.8, phase: 0.72, color: CFTheme.rose),
+        Orb(xFrac: 0.19, speed: 0.029, size: 3.0, phase: 0.48, color: .white),
+        Orb(xFrac: 0.65, speed: 0.036, size: 3.2, phase: 0.15, color: .white),
+        Orb(xFrac: 0.91, speed: 0.058, size: 4.0, phase: 0.93, color: CFTheme.cyan),
+        Orb(xFrac: 0.35, speed: 0.044, size: 3.6, phase: 0.55, color: CFTheme.rose)
+    ]
 
     var body: some View {
-        ZStack {
-            CFTheme.bg.ignoresSafeArea()
+        TimelineView(.animation(minimumInterval: 1.0 / 60.0)) { timeline in
+            let t = timeline.date.timeIntervalSinceReferenceDate
+            Canvas { context, size in
+                context.fill(Path(CGRect(origin: .zero, size: size)), with: .color(CFTheme.bg))
 
-            Circle()
-                .fill(CFTheme.cyan.opacity(0.22))
-                .frame(width: 340, height: 340)
-                .blur(radius: 95)
-                .offset(x: drift ? -90 : -150, y: drift ? -240 : -310)
+                // Flowing luminous aurora blobs
+                let blob1 = CGPoint(
+                    x: size.width * (0.20 + 0.18 * sin(t * 0.45)),
+                    y: size.height * (0.14 + 0.08 * cos(t * 0.38))
+                )
+                let blob2 = CGPoint(
+                    x: size.width * (0.82 + 0.16 * cos(t * 0.42)),
+                    y: size.height * (0.22 + 0.10 * sin(t * 0.51))
+                )
+                let blob3 = CGPoint(
+                    x: size.width * (0.52 + 0.22 * sin(t * 0.33 + 1.4)),
+                    y: size.height * (0.78 + 0.12 * cos(t * 0.29))
+                )
 
-            Circle()
-                .fill(CFTheme.rose.opacity(0.22))
-                .frame(width: 320, height: 320)
-                .blur(radius: 95)
-                .offset(x: drift ? 130 : 170, y: drift ? -190 : -260)
+                drawGlow(context: &context, center: blob1, radius: 220, color: CFTheme.cyan.opacity(0.24))
+                drawGlow(context: &context, center: blob2, radius: 210, color: CFTheme.rose.opacity(0.24))
+                drawGlow(context: &context, center: blob3, radius: 260, color: CFTheme.violet.opacity(0.22))
 
-            Circle()
-                .fill(CFTheme.violet.opacity(0.18))
-                .frame(width: 380, height: 380)
-                .blur(radius: 110)
-                .offset(x: drift ? 40 : -60, y: drift ? 280 : 340)
-
-            LinearGradient(
-                colors: [Color.clear, CFTheme.bg.opacity(0.65)],
-                startPoint: .top,
-                endPoint: .bottom
-            )
+                // Rising floating particle orbs
+                for orb in orbs {
+                    let progress = (t * orb.speed + orb.phase).truncatingRemainder(dividingBy: 1.0)
+                    let y = size.height * (1.05 - progress * 1.15)
+                    let x = size.width * orb.xFrac + sin(t * 1.1 + orb.phase * 12.0) * 16.0
+                    let fade = sin(progress * .pi)
+                    let rect = CGRect(x: x - orb.size / 2, y: y - orb.size / 2, width: orb.size, height: orb.size)
+                    context.fill(Path(ellipseIn: rect), with: .color(orb.color.opacity(0.32 * fade)))
+                }
+            }
             .ignoresSafeArea()
         }
-        .onAppear {
-            withAnimation(.easeInOut(duration: 7.5).repeatForever(autoreverses: true)) {
-                drift.toggle()
+    }
+
+    private func drawGlow(context: inout GraphicsContext, center: CGPoint, radius: CGFloat, color: Color) {
+        let gradient = Gradient(colors: [color, color.opacity(0.0)])
+        context.fill(
+            Path(ellipseIn: CGRect(x: center.x - radius, y: center.y - radius, width: radius * 2, height: radius * 2)),
+            with: .radialGradient(gradient, center: center, startRadius: 0, endRadius: radius)
+        )
+    }
+}
+
+// MARK: - Live Equalizer Wave Bars
+private struct LiveWaveBars: View {
+    var color: Color = .white
+    var barCount: Int = 5
+    var maxHeight: CGFloat = 18
+
+    var body: some View {
+        TimelineView(.animation(minimumInterval: 1.0 / 30.0)) { timeline in
+            let t = timeline.date.timeIntervalSinceReferenceDate
+            HStack(spacing: 3) {
+                ForEach(0..<barCount, id: \.self) { i in
+                    let wave = (sin(t * 6.5 + Double(i) * 0.9) + 1.0) * 0.5
+                    Capsule()
+                        .fill(color)
+                        .frame(width: 3, height: max(4, CGFloat(wave) * maxHeight))
+                }
             }
+            .frame(height: maxHeight)
+        }
+    }
+}
+
+// MARK: - Shimmer Text
+private struct ShimmerText: View {
+    let text: String
+    let font: Font
+
+    var body: some View {
+        TimelineView(.animation(minimumInterval: 1.0 / 30.0)) { timeline in
+            let phase = (timeline.date.timeIntervalSinceReferenceDate * 0.45).truncatingRemainder(dividingBy: 1.0)
+            Text(text)
+                .font(font)
+                .foregroundStyle(
+                    LinearGradient(
+                        colors: [CFTheme.cyan, CFTheme.violet, CFTheme.rose, .white, CFTheme.cyan],
+                        startPoint: UnitPoint(x: -0.6 + phase * 1.8, y: 0),
+                        endPoint: UnitPoint(x: 0.6 + phase * 1.8, y: 1)
+                    )
+                )
+        }
+    }
+}
+
+// MARK: - Live Liquid Progress Wave Bar
+private struct LiveWaveProgressBar: View {
+    let progress: Double // 0..1
+
+    var body: some View {
+        TimelineView(.animation(minimumInterval: 1.0 / 60.0)) { timeline in
+            let phase = (timeline.date.timeIntervalSinceReferenceDate * 1.4).truncatingRemainder(dividingBy: 1.0)
+            GeometryReader { geo in
+                ZStack(alignment: .leading) {
+                    Capsule().fill(Color.white.opacity(0.09))
+                    Capsule()
+                        .fill(
+                            LinearGradient(
+                                colors: [CFTheme.cyan, CFTheme.violet, CFTheme.rose, CFTheme.cyan],
+                                startPoint: UnitPoint(x: -0.5 + phase, y: 0.5),
+                                endPoint: UnitPoint(x: 1.5 + phase, y: 0.5)
+                            )
+                        )
+                        .frame(width: max(8, geo.size.width * CGFloat(max(0.02, min(1.0, progress)))))
+                        .shadow(color: CFTheme.cyan.opacity(0.55), radius: 6)
+                        .animation(.easeOut(duration: 0.2), value: progress)
+                }
+            }
+            .frame(height: 8)
         }
     }
 }
@@ -110,7 +210,7 @@ private struct ShimmerBlock: View {
             .overlay(
                 GeometryReader { geo in
                     LinearGradient(
-                        colors: [Color.clear, Color.white.opacity(0.12), Color.clear],
+                        colors: [Color.clear, Color.white.opacity(0.14), Color.clear],
                         startPoint: .leading,
                         endPoint: .trailing
                     )
@@ -120,31 +220,31 @@ private struct ShimmerBlock: View {
             )
             .clipShape(RoundedRectangle(cornerRadius: cornerRadius, style: .continuous))
             .onAppear {
-                withAnimation(.linear(duration: 1.25).repeatForever(autoreverses: false)) {
+                withAnimation(.linear(duration: 1.15).repeatForever(autoreverses: false)) {
                     phase = 1.4
                 }
             }
     }
 }
 
-// MARK: - Success Sparkle Burst
+// MARK: - Celebration Sparkle Burst
 private struct SparkleBurst: View {
     @State private var expand = false
 
     var body: some View {
         ZStack {
-            ForEach(0..<10, id: \.self) { i in
-                let angle = Double(i) * (360.0 / 10.0)
+            ForEach(0..<14, id: \.self) { i in
+                let angle = Double(i) * (360.0 / 14.0)
                 Circle()
                     .fill(i.isMultiple(of: 3) ? CFTheme.cyan : (i.isMultiple(of: 2) ? CFTheme.green : CFTheme.rose))
                     .frame(width: expand ? 3 : 7, height: expand ? 3 : 7)
-                    .offset(y: expand ? -34 : -10)
+                    .offset(y: expand ? -40 : -8)
                     .rotationEffect(.degrees(angle))
                     .opacity(expand ? 0 : 1)
             }
         }
         .onAppear {
-            withAnimation(.easeOut(duration: 0.75)) {
+            withAnimation(.easeOut(duration: 0.85)) {
                 expand = true
             }
         }
@@ -153,11 +253,12 @@ private struct SparkleBurst: View {
 
 // MARK: - Main Content View
 struct ContentView: View {
+    @AppStorage("clipflow_use_pc_server") private var usePCServer = false
     @AppStorage("clipflow_server_url") private var serverURL = "http://192.168.1.8:8765"
 
     @State private var appear = false
-    @State private var pulseDot = false
-    @State private var shimmerAngle: Double = 0
+    @State private var pulse = false
+    @State private var iconFloat = false
     @State private var linkText = ""
     @FocusState private var isUrlFocused: Bool
 
@@ -175,8 +276,7 @@ struct ContentView: View {
     @State private var video: VideoInfoResponse?
     @State private var selectedOption: QualityOption?
     @State private var selectedContainer = "mp4"
-    @State private var showServerSheet = false
-    @State private var serverOnline: Bool?
+    @State private var showSettingsSheet = false
     @State private var recentDownloads: [SessionDownload] = []
 
     @Namespace private var optionNS
@@ -185,21 +285,21 @@ struct ContentView: View {
     var body: some View {
         NavigationStack {
             ZStack {
-                AuroraBackgroundView()
+                LiveAuroraBackground()
 
                 ScrollView(showsIndicators: false) {
                     VStack(alignment: .leading, spacing: 20) {
                         headerRow
                             .opacity(appear ? 1 : 0)
-                            .offset(y: appear ? 0 : -12)
+                            .offset(y: appear ? 0 : -14)
 
                         heroSection
                             .opacity(appear ? 1 : 0)
-                            .offset(y: appear ? 0 : 14)
+                            .offset(y: appear ? 0 : 16)
 
                         urlInputCard
                             .opacity(appear ? 1 : 0)
-                            .scaleEffect(appear ? 1 : 0.96)
+                            .scaleEffect(appear ? 1 : 0.95)
 
                         platformChipsRow
                             .opacity(appear ? 1 : 0)
@@ -211,7 +311,7 @@ struct ContentView: View {
 
                         if isFetching {
                             fetchingSkeletonCard
-                                .transition(.scale(scale: 0.97).combined(with: .opacity))
+                                .transition(.scale(scale: 0.96).combined(with: .opacity))
                         } else if let v = video {
                             previewCard(v)
                                 .transition(.asymmetric(
@@ -229,26 +329,23 @@ struct ContentView: View {
                     }
                     .padding(.horizontal, 18)
                     .padding(.top, 12)
-                    .padding(.bottom, 34)
+                    .padding(.bottom, 36)
                 }
             }
             .onTapGesture { isUrlFocused = false }
-            .sheet(isPresented: $showServerSheet, onDismiss: {
-                Task { await checkServerHealth() }
-            }) {
-                serverSettingsSheet
+            .sheet(isPresented: $showSettingsSheet) {
+                settingsSheet
             }
             .onAppear {
-                withAnimation(.spring(response: 0.65, dampingFraction: 0.82)) {
+                withAnimation(.spring(response: 0.65, dampingFraction: 0.80)) {
                     appear = true
                 }
                 withAnimation(.easeInOut(duration: 1.5).repeatForever(autoreverses: true)) {
-                    pulseDot = true
+                    pulse = true
                 }
-                withAnimation(.linear(duration: 6).repeatForever(autoreverses: false)) {
-                    shimmerAngle = 360
+                withAnimation(.easeInOut(duration: 2.6).repeatForever(autoreverses: true)) {
+                    iconFloat = true
                 }
-                Task { await checkServerHealth() }
             }
         }
     }
@@ -260,21 +357,22 @@ struct ContentView: View {
                 ZStack {
                     RoundedRectangle(cornerRadius: 13, style: .continuous)
                         .fill(CFTheme.auroraGradient)
-                        .frame(width: 42, height: 42)
-                        .shadow(color: CFTheme.violet.opacity(0.55), radius: 12, y: 5)
+                        .frame(width: 44, height: 44)
+                        .shadow(color: CFTheme.violet.opacity(pulse ? 0.72 : 0.35), radius: pulse ? 16 : 8, y: 4)
                     Image(systemName: "arrow.down.to.line.compact")
                         .font(.system(size: 20, weight: .bold))
                         .foregroundStyle(.white)
+                        .offset(y: iconFloat ? 1.5 : -1.5)
                 }
 
                 VStack(alignment: .leading, spacing: 1) {
                     Text("ClipFlow")
-                        .font(.system(size: 20, weight: .heavy, design: .rounded))
+                        .font(.system(size: 21, weight: .heavy, design: .rounded))
                         .foregroundStyle(.white)
-                    Text("PRO HD STUDIO")
+                    Text(usePCServer ? "PC SERVER MODE" : "STANDALONE · NO PC")
                         .font(.system(size: 9.5, weight: .bold))
-                        .tracking(1.1)
-                        .foregroundStyle(CFTheme.cyan)
+                        .tracking(1.0)
+                        .foregroundStyle(usePCServer ? CFTheme.amber : CFTheme.cyan)
                 }
             }
 
@@ -282,17 +380,17 @@ struct ContentView: View {
 
             Button {
                 Haptics.tap(.light)
-                showServerSheet = true
+                showSettingsSheet = true
             } label: {
                 HStack(spacing: 6) {
                     Circle()
-                        .fill(serverOnline == true ? CFTheme.green : (serverOnline == false ? CFTheme.rose : CFTheme.amber))
+                        .fill(usePCServer ? CFTheme.amber : CFTheme.green)
                         .frame(width: 7, height: 7)
-                        .shadow(color: (serverOnline == true ? CFTheme.green : CFTheme.amber).opacity(0.9), radius: 5)
-                    Text(serverOnline == true ? "PC Live" : "Server")
-                        .font(.caption.weight(.semibold))
-                        .foregroundStyle(.white.opacity(0.9))
-                    Image(systemName: "gearshape.fill")
+                        .scaleEffect(pulse ? 1.25 : 0.85)
+                    Text(usePCServer ? "PC" : "Direct")
+                        .font(.caption.weight(.bold))
+                        .foregroundStyle(.white)
+                    Image(systemName: "slider.horizontal.3")
                         .font(.system(size: 13))
                         .foregroundStyle(CFTheme.textDim)
                 }
@@ -313,161 +411,163 @@ struct ContentView: View {
                 Circle()
                     .fill(CFTheme.green)
                     .frame(width: 7, height: 7)
-                    .scaleEffect(pulseDot ? 1.25 : 0.85)
-                    .opacity(pulseDot ? 1.0 : 0.55)
-                Text("No Watermark · 2K / 4K · 60 / 120fps")
+                    .scaleEffect(pulse ? 1.3 : 0.8)
+                    .opacity(pulse ? 1.0 : 0.5)
+                Text("Works Instantly · No Wi-Fi Host Needed")
                     .font(.caption.weight(.semibold))
-                    .foregroundStyle(.white.opacity(0.88))
+                    .foregroundStyle(.white.opacity(0.9))
             }
             .padding(.horizontal, 12)
             .padding(.vertical, 6)
             .background(Color.white.opacity(0.06))
             .clipShape(Capsule())
-            .overlay(Capsule().stroke(Color.white.opacity(0.10), lineWidth: 1))
+            .overlay(Capsule().stroke(Color.white.opacity(0.11)))
 
-            VStack(alignment: .leading, spacing: 2) {
+            VStack(alignment: .leading, spacing: 1) {
                 Text("Download in")
                     .font(.system(size: 32, weight: .heavy, design: .rounded))
                     .foregroundStyle(.white)
-                Text("Zero-Drop HD.")
-                    .font(.system(size: 34, weight: .heavy, design: .rounded))
-                    .foregroundStyle(CFTheme.auroraGradient)
+                ShimmerText(
+                    text: "Zero-Drop HD.",
+                    font: .system(size: 35, weight: .heavy, design: .rounded)
+                )
             }
 
-            Text("Paste any public TikTok or Instagram link to save original untouched quality straight to your iPhone Photos.")
+            Text("Paste any public TikTok, Instagram Reel, or X video link — saves watermark-free directly to your iPhone Photos.")
                 .font(.subheadline)
                 .foregroundStyle(CFTheme.textDim)
                 .fixedSize(horizontal: false, vertical: true)
         }
     }
 
-    // MARK: URL Input Card
+    // MARK: URL Input Card (with live rotating gradient border!)
     private var urlInputCard: some View {
-        VStack(spacing: 12) {
-            HStack(spacing: 10) {
-                Image(systemName: "link")
-                    .font(.system(size: 16, weight: .semibold))
-                    .foregroundStyle(isUrlFocused ? CFTheme.cyan : CFTheme.textDim)
-                    .animation(.easeInOut(duration: 0.2), value: isUrlFocused)
+        TimelineView(.animation(minimumInterval: 1.0 / 60.0)) { timeline in
+            let angle = (timeline.date.timeIntervalSinceReferenceDate * 65.0).truncatingRemainder(dividingBy: 360.0)
+            VStack(spacing: 12) {
+                HStack(spacing: 10) {
+                    Image(systemName: "link")
+                        .font(.system(size: 16, weight: .semibold))
+                        .foregroundStyle(isUrlFocused ? CFTheme.cyan : CFTheme.textDim)
 
-                TextField("Paste TikTok or Instagram link...", text: $linkText)
-                    .focused($isUrlFocused)
-                    .textInputAutocapitalization(.never)
-                    .autocorrectionDisabled()
-                    .keyboardType(.URL)
-                    .submitLabel(.go)
-                    .foregroundStyle(.white)
-                    .onSubmit {
-                        if !linkText.trimmingCharacters(in: .whitespaces).isEmpty {
-                            Task { await fetchInfo() }
+                    TextField("Paste TikTok, Instagram or X link...", text: $linkText)
+                        .focused($isUrlFocused)
+                        .textInputAutocapitalization(.never)
+                        .autocorrectionDisabled()
+                        .keyboardType(.URL)
+                        .submitLabel(.go)
+                        .foregroundStyle(.white)
+                        .onSubmit {
+                            if !linkText.trimmingCharacters(in: .whitespaces).isEmpty {
+                                Task { await fetchInfo() }
+                            }
                         }
-                    }
 
-                if !linkText.isEmpty {
-                    Button {
-                        Haptics.tap(.light)
-                        withAnimation(.spring(response: 0.3, dampingFraction: 0.8)) {
-                            linkText = ""
-                            errorMessage = nil
+                    if !linkText.isEmpty {
+                        Button {
+                            Haptics.tap(.light)
+                            withAnimation(.spring(response: 0.3, dampingFraction: 0.8)) {
+                                linkText = ""
+                                errorMessage = nil
+                            }
+                        } label: {
+                            Image(systemName: "xmark.circle.fill")
+                                .foregroundStyle(CFTheme.textDim)
                         }
-                    } label: {
-                        Image(systemName: "xmark.circle.fill")
-                            .foregroundStyle(CFTheme.textDim)
+                        .transition(.scale.combined(with: .opacity))
                     }
-                    .transition(.scale.combined(with: .opacity))
                 }
-            }
-            .padding(.horizontal, 14)
-            .padding(.vertical, 14)
-            .background(Color.black.opacity(0.42))
-            .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
-            .overlay(
-                RoundedRectangle(cornerRadius: 14, style: .continuous)
-                    .stroke(
-                        isUrlFocused
-                            ? AnyShapeStyle(AngularGradient(
+                .padding(.horizontal, 14)
+                .padding(.vertical, 14)
+                .background(Color.black.opacity(0.45))
+                .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
+                .overlay(
+                    RoundedRectangle(cornerRadius: 14, style: .continuous)
+                        .stroke(
+                            AngularGradient(
                                 colors: [CFTheme.cyan, CFTheme.violet, CFTheme.rose, CFTheme.cyan],
                                 center: .center,
-                                angle: .degrees(shimmerAngle)
-                            ))
-                            : AnyShapeStyle(CFTheme.border),
-                        lineWidth: isUrlFocused ? 1.8 : 1
-                    )
-            )
+                                angle: .degrees(angle)
+                            ),
+                            lineWidth: isUrlFocused ? 2.0 : 1.0
+                        )
+                        .opacity(isUrlFocused ? 1.0 : 0.45)
+                )
 
-            HStack(spacing: 10) {
-                Button {
-                    Haptics.tap(.medium)
-                    if let pasted = UIPasteboard.general.string?.trimmingCharacters(in: .whitespacesAndNewlines),
-                       !pasted.isEmpty {
-                        withAnimation(.spring(response: 0.3, dampingFraction: 0.8)) {
-                            linkText = pasted
-                        }
-                        if pasted.lowercased().hasPrefix("http") {
-                            isUrlFocused = false
-                            Task { await fetchInfo() }
-                        }
-                    } else {
-                        withAnimation { errorMessage = "Your clipboard is empty." }
-                    }
-                } label: {
-                    HStack(spacing: 6) {
-                        Image(systemName: "doc.on.clipboard.fill")
-                            .font(.system(size: 14))
-                        Text("Paste")
-                            .font(.subheadline.weight(.semibold))
-                    }
-                    .frame(maxWidth: .infinity)
-                    .padding(.vertical, 13)
-                    .background(Color.white.opacity(0.08))
-                    .foregroundStyle(.white)
-                    .clipShape(RoundedRectangle(cornerRadius: 13, style: .continuous))
-                    .overlay(RoundedRectangle(cornerRadius: 13, style: .continuous).stroke(CFTheme.border))
-                }
-                .buttonStyle(SpringScaleStyle())
-
-                Button {
-                    Haptics.tap(.medium)
-                    isUrlFocused = false
-                    Task { await fetchInfo() }
-                } label: {
-                    HStack(spacing: 8) {
-                        if isFetching {
-                            ProgressView().tint(.white).scaleEffect(0.9)
+                HStack(spacing: 10) {
+                    Button {
+                        Haptics.tap(.medium)
+                        if let pasted = UIPasteboard.general.string?.trimmingCharacters(in: .whitespacesAndNewlines),
+                           !pasted.isEmpty {
+                            withAnimation(.spring(response: 0.3, dampingFraction: 0.8)) {
+                                linkText = pasted
+                            }
+                            if pasted.lowercased().contains("http") {
+                                isUrlFocused = false
+                                Task { await fetchInfo() }
+                            }
                         } else {
-                            Image(systemName: "sparkles")
-                                .font(.system(size: 14, weight: .bold))
+                            withAnimation { errorMessage = "Clipboard is empty — copy a video link first." }
                         }
-                        Text(isFetching ? "Analyzing..." : "Fetch Video")
-                            .font(.subheadline.weight(.bold))
+                    } label: {
+                        HStack(spacing: 6) {
+                            Image(systemName: "doc.on.clipboard.fill")
+                                .font(.system(size: 14))
+                            Text("Paste")
+                                .font(.subheadline.weight(.semibold))
+                        }
+                        .frame(maxWidth: .infinity)
+                        .padding(.vertical, 13)
+                        .background(Color.white.opacity(0.08))
+                        .foregroundStyle(.white)
+                        .clipShape(RoundedRectangle(cornerRadius: 13, style: .continuous))
+                        .overlay(RoundedRectangle(cornerRadius: 13, style: .continuous).stroke(CFTheme.border))
                     }
-                    .frame(maxWidth: .infinity)
-                    .padding(.vertical, 13)
-                    .background(CFTheme.ctaGradient)
-                    .foregroundStyle(.white)
-                    .clipShape(RoundedRectangle(cornerRadius: 13, style: .continuous))
-                    .shadow(color: CFTheme.rose.opacity(0.38), radius: 14, y: 6)
+                    .buttonStyle(SpringScaleStyle())
+
+                    Button {
+                        Haptics.tap(.medium)
+                        isUrlFocused = false
+                        Task { await fetchInfo() }
+                    } label: {
+                        HStack(spacing: 8) {
+                            if isFetching {
+                                LiveWaveBars(color: .white, barCount: 4, maxHeight: 15)
+                            } else {
+                                Image(systemName: "sparkles")
+                                    .font(.system(size: 14, weight: .bold))
+                            }
+                            Text(isFetching ? "Scanning..." : "Fetch Video")
+                                .font(.subheadline.weight(.bold))
+                        }
+                        .frame(maxWidth: .infinity)
+                        .padding(.vertical, 13)
+                        .background(CFTheme.ctaGradient)
+                        .foregroundStyle(.white)
+                        .clipShape(RoundedRectangle(cornerRadius: 13, style: .continuous))
+                        .shadow(color: CFTheme.rose.opacity(0.42), radius: 14, y: 6)
+                    }
+                    .buttonStyle(SpringScaleStyle())
+                    .disabled(isFetching || linkText.trimmingCharacters(in: .whitespaces).isEmpty)
+                    .opacity((isFetching || linkText.trimmingCharacters(in: .whitespaces).isEmpty) ? 0.65 : 1)
                 }
-                .buttonStyle(SpringScaleStyle())
-                .disabled(isFetching || linkText.trimmingCharacters(in: .whitespaces).isEmpty)
-                .opacity((isFetching || linkText.trimmingCharacters(in: .whitespaces).isEmpty) ? 0.65 : 1)
             }
+            .padding(14)
+            .background(CFTheme.card)
+            .clipShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
+            .overlay(RoundedRectangle(cornerRadius: 22, style: .continuous).stroke(Color.white.opacity(0.11)))
+            .shadow(color: Color.black.opacity(0.45), radius: 26, y: 12)
         }
-        .padding(14)
-        .background(CFTheme.card)
-        .clipShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
-        .overlay(RoundedRectangle(cornerRadius: 22, style: .continuous).stroke(Color.white.opacity(0.11)))
-        .shadow(color: Color.black.opacity(0.45), radius: 26, y: 12)
     }
 
     // MARK: Platform Chips
     private var platformChipsRow: some View {
         ScrollView(.horizontal, showsIndicators: false) {
             HStack(spacing: 8) {
-                chip("TikTok", dot: CFTheme.cyan)
+                chip("TikTok HD (No WM)", dot: CFTheme.cyan)
                 chip("Instagram Reels", dot: CFTheme.rose)
-                chip("4K · 120fps", dot: CFTheme.amber)
-                chip("MP3 320k", dot: CFTheme.violet)
+                chip("X / Twitter", dot: CFTheme.amber)
+                chip("MP3 Audio", dot: CFTheme.violet)
             }
         }
     }
@@ -481,7 +581,7 @@ struct ContentView: View {
         }
         .padding(.horizontal, 11)
         .padding(.vertical, 6)
-        .background(Color.white.opacity(0.045))
+        .background(Color.white.opacity(0.05))
         .clipShape(Capsule())
         .overlay(Capsule().stroke(CFTheme.border))
     }
@@ -489,16 +589,22 @@ struct ContentView: View {
     // MARK: Fetching Skeleton
     private var fetchingSkeletonCard: some View {
         VStack(alignment: .leading, spacing: 14) {
+            HStack(spacing: 10) {
+                LiveWaveBars(color: CFTheme.cyan, barCount: 5, maxHeight: 16)
+                Text("Extracting original watermark-free stream...")
+                    .font(.caption.weight(.semibold))
+                    .foregroundStyle(CFTheme.cyan)
+            }
             HStack(spacing: 12) {
-                ShimmerBlock(height: 120, cornerRadius: 14).frame(width: 92)
+                ShimmerBlock(height: 118, cornerRadius: 14).frame(width: 90)
                 VStack(alignment: .leading, spacing: 10) {
                     ShimmerBlock(height: 18, cornerRadius: 8).frame(width: 130)
                     ShimmerBlock(height: 20, cornerRadius: 8)
                     ShimmerBlock(height: 14, cornerRadius: 6).frame(width: 100)
                 }
             }
-            ShimmerBlock(height: 52, cornerRadius: 13)
-            ShimmerBlock(height: 52, cornerRadius: 13)
+            ShimmerBlock(height: 54, cornerRadius: 13)
+            ShimmerBlock(height: 54, cornerRadius: 13)
         }
         .padding(16)
         .background(CFTheme.card)
@@ -509,11 +615,10 @@ struct ContentView: View {
     // MARK: Preview Card
     private func previewCard(_ v: VideoInfoResponse) -> some View {
         VStack(alignment: .leading, spacing: 16) {
-            // Thumbnail + Meta
             HStack(alignment: .top, spacing: 13) {
                 ZStack(alignment: .bottomTrailing) {
                     if let thumb = v.thumbnail,
-                       let thumbURL = URL(string: "\(ApiClient.normalizedBase(serverURL))\(thumb)") {
+                       let thumbURL = resolvedThumbnailURL(thumb) {
                         AsyncImage(url: thumbURL) { phase in
                             switch phase {
                             case .success(let image):
@@ -556,13 +661,8 @@ struct ContentView: View {
                         }
                     }
 
-                    HStack(spacing: 6) {
-                        if v.watermarkFree == true {
-                            badge("No Watermark", color: CFTheme.green, icon: "checkmark.seal.fill")
-                        }
-                        if v.streamSummary?.isHdr == true {
-                            badge("HDR", color: CFTheme.rose)
-                        }
+                    if v.watermarkFree == true {
+                        badge("No Watermark", color: CFTheme.green, icon: "checkmark.seal.fill")
                     }
 
                     Text(v.title)
@@ -576,52 +676,53 @@ struct ContentView: View {
                 }
             }
 
-            // Container Switcher (sliding pill!)
-            HStack {
-                Text("QUALITY & FORMAT")
-                    .font(.system(size: 11, weight: .bold))
-                    .tracking(0.8)
-                    .foregroundStyle(CFTheme.textDim)
-                Spacer()
-                HStack(spacing: 2) {
-                    ForEach([("mp4", "MP4"), ("auto", "Auto"), ("mkv", "MKV")], id: \.0) { id, label in
-                        let isOn = selectedContainer == id
-                        Button {
-                            Haptics.tap(.light)
-                            withAnimation(.spring(response: 0.32, dampingFraction: 0.78)) {
-                                selectedContainer = id
-                            }
-                        } label: {
-                            Text(label)
-                                .font(.system(size: 11, weight: .bold))
-                                .foregroundStyle(isOn ? .white : CFTheme.textDim)
-                                .padding(.horizontal, 10)
-                                .padding(.vertical, 5)
-                                .background(
-                                    ZStack {
-                                        if isOn {
-                                            Capsule()
-                                                .fill(CFTheme.violet.opacity(0.65))
-                                                .matchedGeometryEffect(id: "containerPill", in: containerNS)
+            if usePCServer {
+                HStack {
+                    Text("CONTAINER")
+                        .font(.system(size: 11, weight: .bold))
+                        .tracking(0.8)
+                        .foregroundStyle(CFTheme.textDim)
+                    Spacer()
+                    HStack(spacing: 2) {
+                        ForEach([("mp4", "MP4"), ("auto", "Auto"), ("mkv", "MKV")], id: \.0) { id, label in
+                            let isOn = selectedContainer == id
+                            Button {
+                                Haptics.tap(.light)
+                                withAnimation(.spring(response: 0.32, dampingFraction: 0.78)) {
+                                    selectedContainer = id
+                                }
+                            } label: {
+                                Text(label)
+                                    .font(.system(size: 11, weight: .bold))
+                                    .foregroundStyle(isOn ? .white : CFTheme.textDim)
+                                    .padding(.horizontal, 10)
+                                    .padding(.vertical, 5)
+                                    .background(
+                                        ZStack {
+                                            if isOn {
+                                                Capsule()
+                                                    .fill(CFTheme.violet.opacity(0.65))
+                                                    .matchedGeometryEffect(id: "containerPill", in: containerNS)
+                                            }
                                         }
-                                    }
-                                )
+                                    )
+                            }
                         }
                     }
+                    .padding(3)
+                    .background(Color.black.opacity(0.38))
+                    .clipShape(Capsule())
+                    .overlay(Capsule().stroke(CFTheme.border))
                 }
-                .padding(3)
-                .background(Color.black.opacity(0.38))
-                .clipShape(Capsule())
-                .overlay(Capsule().stroke(CFTheme.border))
             }
 
-            // Quality Option Cards with gliding matchedGeometryEffect border
+            // Quality Option Cards with gliding selection border
             VStack(spacing: 9) {
                 ForEach(v.options) { opt in
                     let isSel = selectedOption?.id == opt.id
                     Button {
                         Haptics.tap(.light)
-                        withAnimation(.spring(response: 0.34, dampingFraction: 0.76)) {
+                        withAnimation(.spring(response: 0.32, dampingFraction: 0.75)) {
                             selectedOption = opt
                         }
                     } label: {
@@ -655,7 +756,7 @@ struct ContentView: View {
                                     .fill(Color.white.opacity(isSel ? 0.09 : 0.035))
                                 if isSel {
                                     RoundedRectangle(cornerRadius: 14, style: .continuous)
-                                        .stroke(CFTheme.auroraGradient, lineWidth: 1.5)
+                                        .stroke(CFTheme.auroraGradient, lineWidth: 1.6)
                                         .matchedGeometryEffect(id: "selectedOptBorder", in: optionNS)
                                 } else {
                                     RoundedRectangle(cornerRadius: 14, style: .continuous)
@@ -668,7 +769,6 @@ struct ContentView: View {
                 }
             }
 
-            // Live Progress OR Download CTA OR Success Celebration
             if isDownloading {
                 downloadingProgressCard
                     .transition(.scale(scale: 0.96).combined(with: .opacity))
@@ -680,18 +780,18 @@ struct ContentView: View {
                     Haptics.tap(.heavy)
                     Task { await runDownload(video: v) }
                 } label: {
-                    HStack(spacing: 9) {
+                    HStack(spacing: 10) {
                         Image(systemName: "arrow.down.circle.fill")
                             .font(.system(size: 19, weight: .bold))
                         Text("Download \(selectedOption?.label ?? "")")
-                            .font(.system(size: 16, weight: .bold, design: .rounded))
+                            .font(.system(size: 15.5, weight: .bold, design: .rounded))
                     }
                     .frame(maxWidth: .infinity)
                     .padding(.vertical, 15)
                     .background(CFTheme.ctaGradient)
                     .foregroundStyle(.white)
                     .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
-                    .shadow(color: CFTheme.violet.opacity(0.45), radius: 16, y: 7)
+                    .shadow(color: CFTheme.violet.opacity(0.48), radius: 16, y: 7)
                 }
                 .buttonStyle(SpringScaleStyle())
             }
@@ -703,7 +803,7 @@ struct ContentView: View {
         .shadow(color: Color.black.opacity(0.5), radius: 28, y: 14)
     }
 
-    // MARK: Animated Progress Ring Card
+    // MARK: Live Downloading Progress Ring + Liquid Wave Bar
     private var downloadingProgressCard: some View {
         HStack(spacing: 14) {
             ZStack {
@@ -713,42 +813,36 @@ struct ContentView: View {
                     .trim(from: 0, to: CGFloat(max(0.03, min(1.0, progressPercent / 100.0))))
                     .stroke(CFTheme.auroraGradient, style: StrokeStyle(lineWidth: 5, lineCap: .round))
                     .rotationEffect(.degrees(-90))
-                    .animation(.easeOut(duration: 0.3), value: progressPercent)
+                    .animation(.easeOut(duration: 0.2), value: progressPercent)
                 Text("\(Int(progressPercent))%")
                     .font(.system(size: 12, weight: .heavy).monospacedDigit())
                     .foregroundStyle(.white)
             }
-            .frame(width: 52, height: 52)
+            .frame(width: 54, height: 54)
 
-            VStack(alignment: .leading, spacing: 5) {
-                Text(statusText)
-                    .font(.subheadline.weight(.bold))
-                    .foregroundStyle(.white)
+            VStack(alignment: .leading, spacing: 6) {
+                HStack(spacing: 8) {
+                    Text(statusText)
+                        .font(.subheadline.weight(.bold))
+                        .foregroundStyle(.white)
+                    LiveWaveBars(color: CFTheme.cyan, barCount: 4, maxHeight: 12)
+                }
                 let meta = [speedText, etaText.isEmpty ? "" : "ETA \(etaText)"]
                     .filter { !$0.isEmpty }
                     .joined(separator: " · ")
-                Text(meta.isEmpty ? "Zero-drop stream transfer..." : meta)
+                Text(meta.isEmpty ? "Saving original stream directly..." : meta)
                     .font(.caption.monospacedDigit())
                     .foregroundStyle(CFTheme.textDim)
-                GeometryReader { geo in
-                    ZStack(alignment: .leading) {
-                        Capsule().fill(Color.white.opacity(0.09))
-                        Capsule()
-                            .fill(CFTheme.ctaGradient)
-                            .frame(width: geo.size.width * CGFloat(max(0.02, min(1.0, progressPercent / 100.0))))
-                            .animation(.easeOut(duration: 0.3), value: progressPercent)
-                    }
-                }
-                .frame(height: 6)
+                LiveWaveProgressBar(progress: progressPercent / 100.0)
             }
         }
         .padding(14)
-        .background(Color.black.opacity(0.36))
+        .background(Color.black.opacity(0.38))
         .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
-        .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).stroke(CFTheme.violet.opacity(0.35)))
+        .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).stroke(CFTheme.cyan.opacity(0.35)))
     }
 
-    // MARK: Success Celebration Card
+    // MARK: Success Celebration
     private func successCard(_ msg: String) -> some View {
         VStack(spacing: 12) {
             HStack(spacing: 12) {
@@ -760,7 +854,7 @@ struct ContentView: View {
                     Image(systemName: "checkmark.circle.fill")
                         .font(.system(size: 28))
                         .foregroundStyle(CFTheme.green)
-                        .scaleEffect(checkBounce ? 1.0 : 0.4)
+                        .scaleEffect(checkBounce ? 1.0 : 0.35)
                 }
                 VStack(alignment: .leading, spacing: 2) {
                     Text("Saved Successfully!")
@@ -768,7 +862,7 @@ struct ContentView: View {
                         .foregroundStyle(CFTheme.green)
                     Text(msg)
                         .font(.caption)
-                        .foregroundStyle(.white.opacity(0.85))
+                        .foregroundStyle(.white.opacity(0.88))
                 }
                 Spacer()
             }
@@ -783,7 +877,7 @@ struct ContentView: View {
                         linkText = ""
                     }
                 } label: {
-                    Text("New Video")
+                    Text("New Link")
                         .font(.subheadline.weight(.semibold))
                         .frame(maxWidth: .infinity)
                         .padding(.vertical, 11)
@@ -820,7 +914,7 @@ struct ContentView: View {
     // MARK: Recent Session Strip
     private var recentSection: some View {
         VStack(alignment: .leading, spacing: 10) {
-            Text("RECENT IN THIS SESSION")
+            Text("RECENT DOWNLOADS")
                 .font(.system(size: 11, weight: .bold))
                 .tracking(0.8)
                 .foregroundStyle(CFTheme.textDim)
@@ -863,14 +957,70 @@ struct ContentView: View {
         }
     }
 
+    // MARK: Settings Sheet
+    private var settingsSheet: some View {
+        NavigationStack {
+            ZStack {
+                CFTheme.bg.ignoresSafeArea()
+                Form {
+                    Section {
+                        Toggle("Use Optional PC Server (Wi-Fi)", isOn: $usePCServer)
+                            .tint(CFTheme.cyan)
+                        if usePCServer {
+                            TextField("http://192.168.1.8:8765", text: $serverURL)
+                                .textInputAutocapitalization(.never)
+                                .autocorrectionDisabled()
+                                .keyboardType(.URL)
+                        }
+                    } header: {
+                        Text("Download Engine")
+                    } footer: {
+                        Text(usePCServer
+                             ? "PC mode connects to Start-Mobile.bat for YouTube 2K/4K/120fps and cookie-backed Instagram downloads."
+                             : "Standalone mode works instantly on iPhone with ZERO PC or Wi-Fi hosting (TikTok HD no-watermark, X/Twitter, and public Instagram reels).")
+                    }
+                    .listRowBackground(CFTheme.cardSolid)
+                }
+                .scrollContentBackground(.hidden)
+            }
+            .navigationTitle("Settings")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .confirmationAction) {
+                    Button("Done") { showSettingsSheet = false }
+                        .fontWeight(.bold)
+                        .foregroundStyle(CFTheme.cyan)
+                }
+            }
+        }
+        .presentationDetents([.medium])
+    }
+
     // MARK: Helpers
     private var footerNote: some View {
-        Text("Keep Start-Mobile.bat running on your PC over the same Wi-Fi. Videos save straight to iPhone Photos & Files → ClipFlow.")
+        Text(usePCServer
+             ? "Connected via Optional PC Server Mode. Videos save to iPhone Photos & Files → ClipFlow."
+             : "100% Standalone · No PC needed. Videos save straight to iPhone Photos & MP3s to Files → ClipFlow.")
             .font(.caption2)
             .foregroundStyle(CFTheme.textDim.opacity(0.75))
             .frame(maxWidth: .infinity, alignment: .center)
             .multilineTextAlignment(.center)
             .padding(.top, 6)
+    }
+
+    private func resolvedThumbnailURL(_ raw: String) -> URL? {
+        if raw.hasPrefix("http") { return URL(string: raw) }
+        return URL(string: "\(ApiClient.normalizedBase(serverURL))\(raw)")
+    }
+
+    private func safeFilename(title: String, ext: String) -> String {
+        let cleaned = title
+            .replacingOccurrences(of: #"[^A-Za-z0-9 _\-]"#, with: "", options: .regularExpression)
+            .trimmingCharacters(in: .whitespacesAndNewlines)
+            .prefix(48)
+        let base = cleaned.isEmpty ? "ClipFlow_Video" : String(cleaned)
+        let stamp = Int(Date().timeIntervalSince1970) % 100_000
+        return "\(base)_\(stamp).\(ext)"
     }
 
     private func badge(_ text: String, color: Color, icon: String? = nil) -> some View {
@@ -885,7 +1035,7 @@ struct ContentView: View {
         .padding(.vertical, 3.5)
         .background(color.opacity(0.16))
         .clipShape(Capsule())
-        .overlay(Capsule().stroke(color.opacity(0.32), lineWidth: 0.7))
+        .overlay(Capsule().stroke(color.opacity(0.34), lineWidth: 0.7))
     }
 
     private func statusBanner(text: String, tint: Color, icon: String) -> some View {
@@ -905,64 +1055,7 @@ struct ContentView: View {
         .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous).stroke(tint.opacity(0.4)))
     }
 
-    // MARK: Settings Sheet
-    private var serverSettingsSheet: some View {
-        NavigationStack {
-            ZStack {
-                CFTheme.bg.ignoresSafeArea()
-                Form {
-                    Section {
-                        TextField("http://192.168.1.8:8765", text: $serverURL)
-                            .textInputAutocapitalization(.never)
-                            .autocorrectionDisabled()
-                            .keyboardType(.URL)
-                        HStack {
-                            Circle()
-                                .fill(serverOnline == true ? CFTheme.green : CFTheme.rose)
-                                .frame(width: 8, height: 8)
-                            Text(serverOnline == true ? "Connected to ClipFlow PC!" : "Server not reachable on Wi-Fi")
-                                .font(.caption)
-                                .foregroundStyle(.secondary)
-                        }
-                    } header: {
-                        Text("ClipFlow PC Server URL")
-                    } footer: {
-                        Text("Run Start-Mobile.bat on your Windows PC and enter the Wi-Fi URL shown in the window (same Wi-Fi network).")
-                    }
-                    .listRowBackground(CFTheme.cardSolid)
-                }
-                .scrollContentBackground(.hidden)
-            }
-            .navigationTitle("Connection")
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .confirmationAction) {
-                    Button("Done") { showServerSheet = false }
-                        .fontWeight(.bold)
-                        .foregroundStyle(CFTheme.cyan)
-                }
-            }
-        }
-        .presentationDetents([.medium])
-    }
-
     // MARK: Actions
-    private func checkServerHealth() async {
-        guard let url = URL(string: "\(ApiClient.normalizedBase(serverURL))/api/status") else {
-            serverOnline = false
-            return
-        }
-        var req = URLRequest(url: url)
-        req.timeoutInterval = 3
-        do {
-            let (_, resp) = try await URLSession.shared.data(for: req)
-            let ok = (resp as? HTTPURLResponse).map { (200...299).contains($0.statusCode) } ?? false
-            withAnimation { serverOnline = ok }
-        } catch {
-            withAnimation { serverOnline = false }
-        }
-    }
-
     private func fetchInfo() async {
         withAnimation(.spring(response: 0.35, dampingFraction: 0.82)) {
             errorMessage = nil
@@ -972,13 +1065,17 @@ struct ContentView: View {
             video = nil
         }
         do {
-            let info = try await ApiClient.fetchInfo(serverBase: serverURL, videoURL: linkText)
+            let info: VideoInfoResponse
+            if usePCServer {
+                info = try await ApiClient.fetchInfo(serverBase: serverURL, videoURL: linkText)
+            } else {
+                info = try await DirectExtractor.extract(rawURL: linkText)
+            }
             Haptics.notify(.success)
             withAnimation(.spring(response: 0.5, dampingFraction: 0.78)) {
                 isFetching = false
                 video = info
                 selectedOption = info.options.first
-                serverOnline = true
             }
         } catch {
             Haptics.notify(.error)
@@ -1004,58 +1101,78 @@ struct ContentView: View {
         }
 
         do {
-            let jobId = try await ApiClient.startDownload(
-                serverBase: serverURL,
-                video: video,
-                option: opt,
-                container: selectedContainer
-            )
-            while true {
-                try await Task.sleep(nanoseconds: 450_000_000)
-                let job = try await ApiClient.pollProgress(serverBase: serverURL, jobId: jobId)
-                progressPercent = max(2, min(100, job.percent))
-                statusText = job.stage
-                speedText = job.speed ?? ""
-                etaText = job.eta ?? ""
-
-                if job.status == "error" {
-                    throw ApiClient.ClientError.serverMessage(job.error ?? "Download failed.")
+            let localURL: URL
+            if let directStr = opt.directURL, let remoteURL = URL(string: directStr) {
+                let ext = opt.fileExt ?? (opt.type == "audio" ? "mp3" : "mp4")
+                let fname = safeFilename(title: video.title, ext: ext)
+                statusText = "Downloading..."
+                let downloader = StreamDownloader()
+                localURL = try await downloader.download(from: remoteURL, saveAs: fname) { pct, speed, eta in
+                    progressPercent = pct
+                    speedText = speed
+                    etaText = eta
                 }
-                if job.status == "done", let dl = job.downloadUrl, let fname = job.filename {
-                    statusText = "Saving to iPhone..."
-                    let localURL = try await ApiClient.downloadFile(
-                        serverBase: serverURL,
-                        relativeDownloadURL: dl,
-                        filename: fname
-                    )
-                    let savedPlace: String
-                    if opt.type == "video" && localURL.pathExtension.lowercased() == "mp4" {
-                        try await PhotosSaver.saveVideoToPhotos(fileURL: localURL)
-                        savedPlace = "Photos"
-                    } else {
-                        savedPlace = "Files → ClipFlow"
-                    }
+            } else {
+                // Optional PC server fallback path
+                let jobId = try await ApiClient.startDownload(
+                    serverBase: serverURL,
+                    video: video,
+                    option: opt,
+                    container: selectedContainer
+                )
+                var downloadedLocal: URL?
+                while true {
+                    try await Task.sleep(nanoseconds: 450_000_000)
+                    let job = try await ApiClient.pollProgress(serverBase: serverURL, jobId: jobId)
+                    progressPercent = max(2, min(100, job.percent))
+                    statusText = job.stage
+                    speedText = job.speed ?? ""
+                    etaText = job.eta ?? ""
 
-                    let thumbURL = video.thumbnail.flatMap { URL(string: "\(ApiClient.normalizedBase(serverURL))\($0)") }
-                    Haptics.notify(.success)
-                    withAnimation(.spring(response: 0.45, dampingFraction: 0.68)) {
-                        isDownloading = false
-                        successMessage = "Saved to iPhone \(savedPlace)!"
-                        showBurst = true
-                        checkBounce = true
-                        recentDownloads.insert(
-                            SessionDownload(
-                                title: video.title,
-                                platform: video.platform,
-                                quality: opt.label,
-                                destination: savedPlace,
-                                thumbnailURL: thumbURL
-                            ),
-                            at: 0
+                    if job.status == "error" {
+                        throw ApiClient.ClientError.serverMessage(job.error ?? "Download failed.")
+                    }
+                    if job.status == "done", let dl = job.downloadUrl, let fname = job.filename {
+                        statusText = "Saving to iPhone..."
+                        downloadedLocal = try await ApiClient.downloadFile(
+                            serverBase: serverURL,
+                            relativeDownloadURL: dl,
+                            filename: fname
                         )
+                        break
                     }
-                    break
                 }
+                guard let resolved = downloadedLocal else {
+                    throw ApiClient.ClientError.invalidResponse
+                }
+                localURL = resolved
+            }
+
+            let savedPlace: String
+            if opt.type == "video" && localURL.pathExtension.lowercased() == "mp4" {
+                try await PhotosSaver.saveVideoToPhotos(fileURL: localURL)
+                savedPlace = "Photos"
+            } else {
+                savedPlace = "Files → ClipFlow"
+            }
+
+            let thumbURL = video.thumbnail.flatMap { resolvedThumbnailURL($0) }
+            Haptics.notify(.success)
+            withAnimation(.spring(response: 0.45, dampingFraction: 0.68)) {
+                isDownloading = false
+                successMessage = "Saved to iPhone \(savedPlace)!"
+                showBurst = true
+                checkBounce = true
+                recentDownloads.insert(
+                    SessionDownload(
+                        title: video.title,
+                        platform: video.platform,
+                        quality: opt.label,
+                        destination: savedPlace,
+                        thumbnailURL: thumbURL
+                    ),
+                    at: 0
+                )
             }
         } catch {
             Haptics.notify(.error)
