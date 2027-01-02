@@ -1,0 +1,621 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#07080d" />
+  <meta name="description" content="ClipFlow by Dev:Nip4x — Download TikTok (watermark-free), Instagram Reels, and YouTube videos in zero-drop 2K/4K 60/120fps master quality or 320 kbps MP3, plus pre-upload video enhancement." />
+  <meta name="keywords" content="ClipFlow, ClipFlow Dev Nip4x, TikTok video downloader no watermark, Instagram reels downloader, YouTube 4K 120fps downloader, video enhancer" />
+  <meta name="robots" content="index, follow" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="ClipFlow — Zero-Drop HD Video Downloader &amp; Enhancer" />
+  <meta property="og:description" content="Download TikTok, Instagram &amp; YouTube videos in zero-drop master quality (2K/4K · 60/120fps) and master videos before uploading." />
+  <meta property="og:image" content="/icon-512.png" />
+  <meta name="twitter:card" content="summary" />
+  <meta name="twitter:title" content="ClipFlow — HD Video Downloader &amp; Enhancer" />
+  <meta name="twitter:description" content="Zero-drop TikTok, Instagram &amp; YouTube downloader + 2K/4K 120fps Enhance Studio by Dev:Nip4x." />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="ClipFlow" />
+  <link rel="manifest" href="/manifest.json" />
+  <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png" />
+  <link rel="apple-touch-icon" href="/icon-512.png" />
+  <title>ClipFlow — HD Watermark-Free Video Downloader | Dev:Nip4x</title>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebApplication",
+    "name": "ClipFlow",
+    "applicationCategory": "MultimediaApplication",
+    "operatingSystem": "Web, Windows, Android, iOS",
+    "description": "Download TikTok, Instagram, and YouTube videos in zero-drop master quality (2K/4K 60/120fps) and enhance videos before upload.",
+    "author": { "@type": "Person", "name": "Dev:Nip4x" }
+  }
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="/style.css" />
+</head>
+<body>
+  <!-- Launch Splash Screen -->
+  <div id="splashOverlay" class="splash-overlay" aria-hidden="true">
+    <div class="splash-inner">
+      <div class="splash-logo">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 3v12" />
+          <path d="m7 10 5 5 5-5" />
+          <path d="M5 20h14" />
+        </svg>
+      </div>
+      <div class="splash-title">ClipFlow</div>
+      <div class="splash-dev">
+        <span class="splash-dot"></span>
+        <span>Dev:Nip4x</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Ambient Background Glows -->
+  <div class="bg-top" aria-hidden="true"></div>
+  <div class="bg-bottom" aria-hidden="true"></div>
+  <div class="floating-icons" aria-hidden="true">
+    <span class="f-heart fh-1">
+      <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
+    </span>
+    <span class="f-heart fh-2">
+      <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
+    </span>
+    <span class="f-heart fh-3">
+      <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
+    </span>
+    <span class="f-heart fh-4">
+      <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
+    </span>
+    <span class="f-heart fh-5">
+      <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
+    </span>
+    <span class="f-icon fp-1" title="TikTok">
+      <span class="plat-dot tiktok"></span>
+      <span>TikTok</span>
+    </span>
+    <span class="f-icon fp-2" title="Instagram">
+      <span class="plat-dot insta"></span>
+      <span>Instagram</span>
+    </span>
+    <span class="f-icon fp-3" title="YouTube">
+      <span class="plat-dot yt"></span>
+      <span>YouTube</span>
+    </span>
+  </div>
+  <div class="bg-glow glow-cyan" aria-hidden="true"></div>
+  <div class="bg-glow glow-rose" aria-hidden="true"></div>
+  <div class="bg-grid" aria-hidden="true"></div>
+
+  <div class="app-shell">
+    <!-- Top Header -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 3v12" />
+            <path d="m7 10 5 5 5-5" />
+            <path d="M5 20h14" />
+          </svg>
+        </div>
+        <div class="brand-text">
+          <span class="brand-name">ClipFlow</span>
+          <span class="brand-tag">HD Studio</span>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <span id="userBadge" class="user-pill hidden">
+          <span class="plat-dot green"></span>
+          <span id="userBadgeName">@user</span>
+        </span>
+        <button id="loginOpenBtn" class="btn-ghost hidden" title="Create account" aria-label="Create account">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+            <circle cx="9" cy="7" r="4" />
+            <line x1="19" y1="8" x2="19" y2="14" />
+            <line x1="22" y1="11" x2="16" y2="11" />
+          </svg>
+          <span>Create Account</span>
+        </button>
+        <button id="logoutBtn" class="btn-ghost hidden" title="Sign out" aria-label="Sign out">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
+            <polyline points="16 17 21 12 16 7" />
+            <line x1="21" y1="12" x2="9" y2="12" />
+          </svg>
+          <span>Logout</span>
+        </button>
+        <button id="aboutBtn" class="btn-ghost" title="About ClipFlow">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="10" />
+            <path d="M12 16v-4" />
+            <path d="M12 8h.01" />
+          </svg>
+          <span>About</span>
+        </button>
+        <button id="installPwaBtn" class="btn-ghost hidden" title="Install ClipFlow on this device">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="6" y="2" width="12" height="20" rx="2.5" />
+            <path d="M12 18h.01" />
+          </svg>
+          <span>Install App</span>
+        </button>
+        <button id="openFolderBtn" class="btn-ghost" title="Open downloads folder">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7Z" />
+          </svg>
+          <span>Open Folder</span>
+        </button>
+        <button id="settingsBtn" class="btn-icon" title="Settings & Engine Update" aria-label="Settings">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="3" />
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z" />
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Auth Gate (shown when not signed in; skippable with X) -->
+    <section id="authGate" class="auth-gate hidden">
+      <div class="preview-card auth-card" style="position:relative;">
+        <button id="skipAuthBtn" type="button" class="btn-clear auth-close" title="Continue without login" aria-label="Continue without login">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+            <path d="M18 6 6 18M6 6l12 12" />
+          </svg>
+        </button>
+        <div class="hero-pill" style="margin-bottom:12px;">
+          <span class="dot"></span>
+          <span>DOWNLOAD YOUR FAVOURITE VIDEO</span>
+        </div>
+        <h2 class="auth-title" id="authHeading">Create Account</h2>
+        <p class="auth-sub" id="authSub">Create your personal ClipFlow account to save your own downloads.</p>
+
+        <form id="authForm" class="auth-form" autocomplete="on" style="margin-top:18px;">
+          <label class="auth-label">
+            <span>Username</span>
+            <input id="authUsername" type="text" placeholder="e.g. nip4x" minlength="3" maxlength="24" required />
+          </label>
+          <label class="auth-label">
+            <span>Password</span>
+            <input id="authPassword" type="password" placeholder="At least 6 characters" minlength="6" required />
+          </label>
+          <div id="authError" class="error-banner hidden" style="margin:4px 0 0;">
+            <div id="authErrorText" class="error-text"></div>
+          </div>
+          <button type="submit" id="authSubmitBtn" class="btn-download" style="margin-top:6px;">
+            <span id="authSubmitLabel">Create Account</span>
+          </button>
+        </form>
+      </div>
+    </section>
+
+    <!-- Main Mode Switcher -->
+    <div id="mainAppShell" class="hidden">
+    <div id="welcomeBanner" class="welcome-banner hidden">
+      <span class="dot"></span>
+      <span>WELCOME TO CLIPFLOW, <span id="welcomeUser" class="grad-text">@user</span>!</span>
+    </div>
+    <div class="mode-tabs" role="tablist">
+      <button type="button" id="tabDownloadBtn" class="mode-tab active" role="tab" aria-selected="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 3v12m-5-5 5 5 5-5M5 20h14" />
+        </svg>
+        <span>HD Downloader</span>
+      </button>
+      <button type="button" id="tabEnhanceBtn" class="mode-tab" role="tab" aria-selected="false">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 2l2.2 5.8L20 10l-5.8 2.2L12 18l-2.2-5.8L4 10l5.8-2.2L12 2Z" />
+        </svg>
+        <span>Enhance &amp; Upload Studio</span>
+      </button>
+    </div>
+
+    <!-- Hero & Input -->
+    <main class="main">
+      <div id="downloadPane">
+      <section class="hero">
+        <div class="hero-pill">
+          <span class="dot"></span>
+          <span>No Watermark · 2K / 4K · 60 / 120fps · Zero Drop</span>
+        </div>
+        <h1 class="hero-title">
+          Download <span class="grad-text">TikTok, Instagram &amp; YouTube</span><br />
+          videos in zero-drop master quality.
+        </h1>
+        <p class="hero-sub">
+          Direct stream copy with zero re-encoding — grabs the highest original resolution (up to 2K/4K), frame rate (60/120fps), and bitrate available.
+        </p>
+
+        <form id="fetchForm" class="url-bar" autocomplete="off">
+          <div class="url-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71" />
+              <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71" />
+            </svg>
+          </div>
+          <input
+            id="urlInput"
+            type="url"
+            placeholder="Paste TikTok, Instagram, or YouTube video link here..."
+            aria-label="Video URL"
+            required
+          />
+          <button type="button" id="clearBtn" class="btn-clear hidden" title="Clear link" aria-label="Clear">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+              <path d="M18 6 6 18M6 6l12 12" />
+            </svg>
+          </button>
+          <button type="button" id="pasteBtn" class="btn-paste" title="Paste from clipboard">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="9" y="2" width="6" height="4" rx="1" />
+              <path d="M8 4H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2h-2" />
+            </svg>
+            <span>Paste</span>
+          </button>
+          <button type="submit" id="fetchBtn" class="btn-primary">
+            <span class="btn-label">Fetch</span>
+            <span class="spinner hidden" aria-hidden="true"></span>
+          </button>
+        </form>
+
+        <div class="platform-row">
+          <span class="plat-chip">
+            <span class="plat-dot tiktok"></span>TikTok (No Watermark)
+          </span>
+          <span class="plat-chip">
+            <span class="plat-dot insta"></span>Instagram Reels &amp; Posts
+          </span>
+          <span class="plat-chip">
+            <span class="plat-dot yt"></span>YouTube 4K / 120fps
+          </span>
+          <span class="plat-chip">
+            <span class="plat-dot mp3"></span>MP3 320 kbps
+          </span>
+        </div>
+      </section>
+
+      <!-- Error Banner -->
+      <section id="errorBanner" class="error-banner hidden" role="alert">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="10" />
+          <path d="M12 8v4M12 16h.01" />
+        </svg>
+        <div id="errorText" class="error-text"></div>
+        <button id="dismissErrorBtn" class="btn-clear" aria-label="Dismiss error">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+            <path d="M18 6 6 18M6 6l12 12" />
+          </svg>
+        </button>
+      </section>
+
+      <!-- Preview + Format Selection Card -->
+      <section id="previewCard" class="preview-card hidden">
+        <div class="preview-layout">
+          <div class="thumb-wrap">
+            <img id="previewThumb" src="" alt="Video thumbnail" />
+            <div id="thumbFallback" class="thumb-fallback hidden">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+                <polygon points="5 3 19 12 5 21 5 3" />
+              </svg>
+            </div>
+            <span id="durationBadge" class="duration-badge hidden">0:00</span>
+          </div>
+
+          <div class="preview-details">
+            <div class="meta-badges">
+              <span id="platformBadge" class="platform-badge">TikTok</span>
+              <span id="resBadge" class="spec-badge res hidden">4K</span>
+              <span id="fpsBadge" class="spec-badge fps hidden">120fps</span>
+              <span id="hdrBadge" class="spec-badge hdr hidden">HDR</span>
+              <span id="watermarkBadge" class="wm-badge hidden">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M20 6 9 17l-5-5" />
+                </svg>
+                No Watermark
+              </span>
+            </div>
+
+            <h2 id="videoTitle" class="video-title">Video Title</h2>
+            <div class="video-meta">
+              <span id="videoUploader">@creator</span>
+              <span id="statsSep" class="sep hidden">·</span>
+              <span id="videoStats"></span>
+            </div>
+
+            <div class="options-head-row">
+              <div class="options-label">Choose Quality / Format</div>
+              <div id="containerToggle" class="container-toggle" role="group" aria-label="Container format">
+                <button type="button" class="cnt-btn active" data-container="auto" title="Zero-drop lossless remux (MP4 or MKV)">Auto Lossless</button>
+                <button type="button" class="cnt-btn" data-container="mp4" title="Force MP4 container">MP4</button>
+                <button type="button" class="cnt-btn" data-container="mkv" title="Force MKV container (best for 4K VP9/AV1)">MKV</button>
+              </div>
+            </div>
+            <div id="optionsGrid" class="options-grid"></div>
+            <div class="lossless-note">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z" />
+              </svg>
+              <span id="losslessNoteText">Direct stream copy · Zero re-encoding (original pixels, FPS &amp; bitrate preserved).</span>
+            </div>
+
+            <!-- Action / Download CTA -->
+            <div class="download-actions">
+              <button id="downloadBtn" class="btn-download">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M12 3v12" />
+                  <path d="m7 10 5 5 5-5" />
+                  <path d="M5 20h14" />
+                </svg>
+                <span id="downloadBtnLabel">Download</span>
+              </button>
+              <button id="resetBtn" class="btn-ghost-sm">New Link</button>
+            </div>
+
+            <!-- Progress Panel -->
+            <div id="progressPanel" class="progress-panel hidden">
+              <div class="progress-top">
+                <span id="progressStage" class="progress-stage">Preparing...</span>
+                <span id="progressMeta" class="progress-meta">0%</span>
+              </div>
+              <div class="progress-track">
+                <div id="progressFill" class="progress-fill" style="width: 0%"></div>
+              </div>
+            </div>
+
+            <!-- Done Panel -->
+            <div id="donePanel" class="done-panel hidden">
+              <div class="done-info">
+                <div class="done-icon">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M20 6 9 17l-5-5" />
+                  </svg>
+                </div>
+                <div>
+                  <div class="done-title">Saved to downloads folder!</div>
+                  <div id="doneSub" class="done-sub">video.mp4</div>
+                </div>
+              </div>
+              <div class="done-actions">
+                <a id="saveFileLink" class="btn-save" href="#" download>Save Copy</a>
+                <button id="doneOpenFolderBtn" class="btn-ghost-sm">Open Folder</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      </div>
+
+      <!-- Enhance & Upload Mastering Studio Pane -->
+      <div id="enhancePane" class="hidden">
+        <section class="hero">
+          <div class="hero-pill">
+            <span class="dot"></span>
+            <span>Pre-Upload Mastering · Anti-Blur · 60 / 120fps</span>
+          </div>
+          <h1 class="hero-title">
+            Master for <span class="grad-text">TikTok &amp; WhatsApp</span><br />
+            before you hit upload.
+          </h1>
+          <p class="hero-sub">
+            Sharpen details, pop colors, and encode crisp H.264 High Profile (bt709, faststart) so TikTok &amp; WhatsApp Status keep maximum sharpness after compression.
+          </p>
+        </section>
+
+        <section class="preview-card enhance-card">
+          <label id="enhanceDropZone" class="drop-zone" for="enhanceFileInput">
+            <input id="enhanceFileInput" type="file" accept="video/*" hidden />
+            <div class="drop-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                <polyline points="17 8 12 3 7 8" />
+                <line x1="12" y1="3" x2="12" y2="15" />
+              </svg>
+            </div>
+            <div id="enhanceFileName" class="drop-title">Drop a video here or click to browse</div>
+            <div id="enhanceFileSub" class="drop-sub">MP4, MOV, MKV, WebM · Max 600 MB · Processed 100% locally via FFmpeg</div>
+          </label>
+
+          <div class="enhance-grid">
+            <div>
+              <div class="options-label">Target Platform Preset</div>
+              <div id="enhancePresetGrid" class="options-grid">
+                <button type="button" class="opt-card selected" data-preset="tiktok">
+                  <div class="opt-top"><span class="opt-title">TikTok HD Master</span><span class="opt-badge">TikTok</span></div>
+                  <div class="opt-detail">1080p Lanczos · H.264 High · 18 Mbps</div>
+                </button>
+                <button type="button" class="opt-card" data-preset="whatsapp">
+                  <div class="opt-top"><span class="opt-title">WhatsApp Status</span><span class="opt-badge">Crisp</span></div>
+                  <div class="opt-detail">1080p · Anti-blur · Size optimized</div>
+                </button>
+                <button type="button" class="opt-card" data-preset="qhd2k">
+                  <div class="opt-top"><span class="opt-title">2K QHD Master</span><span class="opt-badge">2K 120</span></div>
+                  <div class="opt-detail">1440p Lanczos · 38 Mbps · 320k audio</div>
+                </button>
+                <button type="button" class="opt-card" data-preset="uhd4k">
+                  <div class="opt-top"><span class="opt-title">4K Ultra HD Master</span><span class="opt-badge">4K 120</span></div>
+                  <div class="opt-detail">2160p Lanczos · 65 Mbps · Max detail</div>
+                </button>
+              </div>
+            </div>
+
+            <div class="enhance-row-controls">
+              <div>
+                <div class="options-label">Enhance Strength</div>
+                <div class="container-toggle" id="strengthToggle">
+                  <button type="button" class="cnt-btn" data-strength="natural">Natural</button>
+                  <button type="button" class="cnt-btn active" data-strength="crisp">Crisp HD</button>
+                  <button type="button" class="cnt-btn" data-strength="vivid">Cinema Pop</button>
+                </div>
+              </div>
+              <div>
+                <div class="options-label">Frame Rate (FPS)</div>
+                <div class="container-toggle" id="fpsToggle">
+                  <button type="button" class="cnt-btn" data-fps="orig">Original</button>
+                  <button type="button" class="cnt-btn active" data-fps="60">60fps</button>
+                  <button type="button" class="cnt-btn" data-fps="120">120fps Smooth</button>
+                </div>
+              </div>
+            </div>
+            <div id="fpsNote" class="lossless-note" style="margin-top:0;margin-bottom:0;">
+              <span>Tip: <strong>120fps Smooth</strong> uses FFmpeg optical-flow interpolation — looks silky smooth, takes longer to render.</span>
+            </div>
+          </div>
+
+          <div class="download-actions" style="margin-top:18px;">
+            <button id="enhanceStartBtn" type="button" class="btn-download" disabled>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 2l2.2 5.8L20 10l-5.8 2.2L12 18l-2.2-5.8L4 10l5.8-2.2L12 2Z" />
+              </svg>
+              <span>Enhance &amp; Master Video</span>
+            </button>
+          </div>
+
+          <div id="enhanceError" class="error-banner hidden" style="margin-top:14px;margin-bottom:0;">
+            <div id="enhanceErrorText" class="error-text"></div>
+          </div>
+
+          <div id="enhanceProgressPanel" class="progress-panel hidden">
+            <div class="progress-top">
+              <span id="enhanceStage" class="progress-stage">Uploading...</span>
+              <span id="enhancePct" class="progress-meta">0%</span>
+            </div>
+            <div class="progress-track">
+              <div id="enhanceFill" class="progress-fill" style="width:0%"></div>
+            </div>
+          </div>
+
+          <div id="enhanceDonePanel" class="done-panel hidden">
+            <div class="done-info">
+              <div class="done-icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M20 6 9 17l-5-5" />
+                </svg>
+              </div>
+              <div>
+                <div class="done-title">Mastered video ready to post!</div>
+                <div id="enhanceDoneSub" class="done-sub">output.mp4</div>
+              </div>
+            </div>
+            <div class="done-actions" style="flex-wrap:wrap;">
+              <a id="enhanceSaveLink" class="btn-save" href="#" download>Save MP4</a>
+              <a class="btn-ghost-sm" href="https://www.tiktok.com/tiktokstudio/upload" target="_blank" rel="noopener" style="text-decoration:none;">Open TikTok Upload</a>
+              <a class="btn-ghost-sm" href="https://web.whatsapp.com/" target="_blank" rel="noopener" style="text-decoration:none;">Open WhatsApp Web</a>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <!-- Recent Downloads -->
+      <section class="history-section">
+        <div class="section-head">
+          <h3>Recent Downloads</h3>
+          <span id="historyCount" class="count-pill">0</span>
+        </div>
+        <div id="historyEmpty" class="history-empty">
+          <p>Downloads you save will appear here for quick access.</p>
+        </div>
+        <div id="historyList" class="history-list"></div>
+      </section>
+    </main>
+    </div>
+
+    <footer class="footer">
+      <span>ClipFlow · Dev:Nip4x · Shield Protected</span>
+      <span>Please respect creator rights &amp; platform terms.</span>
+    </footer>
+  </div>
+
+  <!-- Settings Modal -->
+  <div id="settingsModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3 id="settingsTitle">Settings</h3>
+        <button id="closeSettingsBtn" class="btn-clear" aria-label="Close settings">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+            <path d="M18 6 6 18M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <div class="modal-body">
+        <div class="setting-group">
+          <div class="setting-row">
+            <div>
+              <div class="setting-title">Appearance &amp; Theme</div>
+              <div id="themeDescText" class="setting-sub">Choose Liquid Glass or Light mode.</div>
+            </div>
+          </div>
+          <div class="container-toggle theme-toggle" id="themeToggle" role="group" aria-label="App Theme">
+            <button type="button" class="cnt-btn active" data-theme-choice="liquid">Liquid Glass</button>
+            <button type="button" class="cnt-btn" data-theme-choice="light">Light</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- About Modal -->
+  <div id="aboutModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="aboutTitle">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3 id="aboutTitle">About ClipFlow</h3>
+        <button id="closeAboutBtn" class="btn-clear" aria-label="Close about dialog">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+            <path d="M18 6 6 18M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+      <div class="modal-body">
+        <div class="about-hero-row">
+          <div class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 3v12" />
+              <path d="m7 10 5 5 5-5" />
+              <path d="M5 20h14" />
+            </svg>
+          </div>
+          <div>
+            <div class="setting-title" style="font-size:1.05rem;">ClipFlow — HD Studio</div>
+            <div class="setting-sub">Version 1.0 · Developed by <strong style="color:var(--cyan);">Dev:Nip4x</strong></div>
+          </div>
+        </div>
+
+        <div class="setting-group">
+          <div class="setting-title">What is ClipFlow?</div>
+          <p class="setting-sub">
+            ClipFlow is an all-in-one local media toolkit built to download and master social videos without quality loss.
+            Everything runs 100% locally on your device — no third-party tracking, no cloud queues, and no watermarks.
+          </p>
+        </div>
+
+        <div class="setting-group">
+          <div class="setting-title">Key Features</div>
+          <ul class="about-list">
+            <li><strong>Zero-Drop HD Downloader:</strong> Download TikTok (watermark-free), Instagram Reels/Posts, and YouTube videos up to 2K / 4K at 60/120fps, or extract 320 kbps MP3 / lossless M4A audio.</li>
+            <li><strong>Enhance &amp; Upload Studio:</strong> Sharpen details, boost color contrast, and master videos in H.264 High Profile (60fps / 120fps smooth) so uploads stay crisp on TikTok and WhatsApp Status.</li>
+          </ul>
+        </div>
+
+        <div class="setting-sub" style="text-align:center;">
+          Please respect creator copyrights and platform terms.
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+  <script src="/app.js"></script>
+</body>
+</html>
