@@ -299,6 +299,7 @@ html, body {
   font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
   -webkit-font-smoothing: antialiased;
   overflow-x: hidden;
+  touch-action: manipulation;
 }
 
 /* ── Ambient background ─────────────────────────────────── */
@@ -2162,13 +2163,17 @@ button:active, .opt-card:active {
     width: 14px;
     height: 14px;
   }
-  .user-pill {
-    padding: 5px 8px;
-    font-size: 0.72rem;
-    max-width: 88px;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
+  .topbar-actions .user-pill {
+    display: none;
+  }
+  .welcome-banner {
+    font-size: 0.64rem;
+    letter-spacing: 0.08em;
+    padding: 5px 12px;
+    margin: 0 auto 12px;
+  }
+  input, select, textarea {
+    font-size: 16px !important;
   }
   .mode-tabs {
     padding: 4px;
