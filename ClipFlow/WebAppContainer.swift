@@ -366,6 +366,10 @@ struct WebAppView: UIViewRepresentable {
         webView.scrollView.backgroundColor = webView.backgroundColor
         webView.scrollView.contentInsetAdjustmentBehavior = .never
         webView.scrollView.bounces = false
+        webView.scrollView.bouncesZoom = false
+        webView.scrollView.minimumZoomScale = 1.0
+        webView.scrollView.maximumZoomScale = 1.0
+        webView.scrollView.delegate = context.coordinator
         webView.navigationDelegate = context.coordinator
 
         if let startURL = URL(string: "clipflow://app/") {
@@ -376,8 +380,12 @@ struct WebAppView: UIViewRepresentable {
 
     func updateUIView(_ uiView: WKWebView, context: Context) {}
 
-    final class Coordinator: NSObject, WKNavigationDelegate {
+    final class Coordinator: NSObject, WKNavigationDelegate, UIScrollViewDelegate {
         let schemeHandler = ClipFlowSchemeHandler()
+
+        func viewForZooming(in scrollView: UIScrollView) -> UIView? {
+            return nil
+        }
 
         func webView(
             _ webView: WKWebView,
